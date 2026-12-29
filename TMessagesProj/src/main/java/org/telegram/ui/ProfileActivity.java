@@ -2215,6 +2215,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             // AndroidUtilities.printStackTrace("myProfile flag debug");
         }
 
+        // Start loading profile gifts before the profile views are attached.
+        // ProfileGiftsView reuses this cached GiftsList when it becomes visible.
+        if (!isTopic && getMessagesController().enableGiftsInProfile) {
+            StarsController.getInstance(currentAccount).getProfileGiftsList(getDialogId());
+        }
 
         if (sharedMediaPreloader != null && sharedMediaPreloader.getTopicId() != topicId) {
             sharedMediaPreloader.onDestroy(this);
@@ -11345,9 +11350,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     avatarImage.setImageDrawable(vectorAvatarThumbDrawable);
                 } else if (videoThumbLocation != null && !user.photo.personal) {
                     avatarImage.getImageReceiver().setVideoThumbIsSame(true);
-                    avatarImage.setImage(videoThumbLocation, "avatar", imageLocation, "50_50", thumbLocation, "50_50", avatarDrawable, user);
+                    avatarImage.setImage(videoThumbLocation, "avatar", imageLocation, "640_640", thumbLocation, "50_50", avatarDrawable, user);
                 } else {
-                    avatarImage.setImage(videoLocation, ImageLoader.AUTOPLAY_FILTER, imageLocation, "100_100", thumbLocation, "50_50", avatarDrawable, user);
+                    avatarImage.setImage(videoLocation, ImageLoader.AUTOPLAY_FILTER, imageLocation, "640_640", thumbLocation, "50_50", avatarDrawable, user);
                 }
             }
 
@@ -11357,7 +11362,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             if (imageLocation != null && (prevLoadedImageLocation == null || imageLocation.photoId != prevLoadedImageLocation.photoId)) {
                 prevLoadedImageLocation = imageLocation;
-                getFileLoader().loadFile(imageLocation, user, null, FileLoader.PRIORITY_LOW, 1);
+                getFileLoader().loadFile(imageLocation, user, null, FileLoader.PRIORITY_HIGH, 1);
             }
 
             CharSequence newString = UserObject.getUserName(user);
@@ -11915,7 +11920,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             if (imageLocation != null && (prevLoadedImageLocation == null || imageLocation.photoId != prevLoadedImageLocation.photoId)) {
                 prevLoadedImageLocation = imageLocation;
-                getFileLoader().loadFile(imageLocation, chat, null, FileLoader.PRIORITY_LOW, 1);
+                getFileLoader().loadFile(imageLocation, chat, null, FileLoader.PRIORITY_HIGH, 1);
             }
             avatarImage.getImageReceiver().setVisible(!PhotoViewer.isShowingImage(photoBig) && (getLastStoryViewer() == null || getLastStoryViewer().transitionViewHolder.view != avatarImage), storyView != null);
         }
